@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Vault 🤩</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#050505;
+  font-family:'Poppins', sans-serif;
+  overflow:hidden;
+  color:white;
+}
+
+/* ================= INTRO ================= */
+.intro{
+  position:fixed;
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:#050505;
+  z-index:10;
+  text-align:center;
+}
+
+.intro img{
+  width:200px;
+  margin-bottom:20px;
+  animation:floaty 3s ease-in-out infinite;
+}
+
+@keyframes floaty{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-15px);}
+}
+
+.intro h1{
+  font-size:18px;
+  margin-bottom:15px;
+  color:#7f5cff;
+}
+
+.intro button{
+  padding:10px 20px;
+  border:none;
+  border-radius:20px;
+  background:#7f5cff;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.intro button:hover{
+  transform:scale(1.1);
+}
+
+/* ================= MAIN ================= */
+.main{
+  display:none;
+}
+
+/* glow */
+body::before{
+  content:"";
+  position:fixed;
+  width:400px;
+  height:400px;
+  background: radial-gradient(circle,#7f5cff,transparent 70%);
+  filter:blur(120px);
+  animation:moveGlow 8s infinite alternate;
+}
+
+@keyframes moveGlow{
+  from{transform:translate(-100px,-100px);}
+  to{transform:translate(100px,100px);}
+}
+
+/* vault */
+.vault{
+  position:relative;
+  width:320px;
+  height:320px;
+  perspective:1500px;
+}
+
+.inner{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:25px;
+  backdrop-filter: blur(20px);
+  background:rgba(0, 0, 0, 0.03);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.2);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* card */
+.card{
+  width:120%;
+  padding:20px;
+  border-radius:15px;
+  background:rgba(0,0,0,0.6);
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:0 0 30px rgba(10, 10, 10, 0.3);
+  backdrop-filter:blur(10px);
+  font-size:13px;
+  line-height:1.6;
+  opacity:0;
+  transform:translateY(20px) scale(0.95);
+  transition:1s cubic-bezier(.22,1,.36,1);
+}
+
+.card.show{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* door */
+.door{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:25px;
+  background:linear-gradient(145deg,#0f0f0f,#050505);
+  box-shadow:
+    0 40px 80px rgba(0,0,0,1),
+    0 0 30px rgba(127,92,255,0.7);
+  transform-origin:left;
+  transition:1.8s cubic-bezier(.22,1,.36,1);
+}
+
+.open .door{
+  transform:translateX(130%) rotateY(-45deg);
+}
+
+/* screen */
+.screen{
+  position:absolute;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%);
+  width:80%;
+  height:40px;
+  border-radius:10px;
+  background:rgba(0, 0, 0, 0.8);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  letter-spacing:4px;
+  color:#7f5cff;
+  box-shadow:0 0 10px #7f5cff;
+  font-size:12px;
+}
+
+/* hint */
+.hint{
+  position:absolute;
+  top:65px;
+  width:100%;
+  text-align:center;
+  font-size:10px;
+  opacity:0.6;
+}
+
+/* keypad */
+.keypad{
+  position:absolute;
+  bottom:20px;
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  padding:0 20px;
+}
+
+.key{
+  padding:12px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.05);
+  text-align:center;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.key:hover{background:rgba(127,92,255,0.3);}
+.key:active{transform:scale(0.9);}
+
+/* particles */
+.particle{
+  position:fixed;
+  width:2px;
+  height:2px;
+  background:#c5c3ca;
+  border-radius:50%;
+  animation:float linear infinite;
+}
+
+@keyframes float{
+  from{transform:translateY(100vh);}
+  to{transform:translateY(-10vh);opacity:0;}
+}
+
+/* balloons */
+.balloon{
+  position:fixed;
+  bottom:-100px;
+  width:30px;
+  height:40px;
+  border-radius:50%;
+  animation:rise 6s ease-in forwards;
+}
+
+.balloon::after{
+  content:"";
+  position:absolute;
+  width:2px;
+  height:20px;
+  background:white;
+  top:40px;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+@keyframes rise{
+  0%{transform:translateY(0);opacity:1;}
+  100%{transform:translateY(-110vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+<img src="https://cdn-icons-png.flaticon.com/512/1818/1818405.png">
+<h1>Ada pesan buatmu 🐱</h1>
+<button onclick="start()">Buka</button>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+
+<div class="vault" id="vault">
+
+<div class="inner">
+<div class="card" id="card">
+<pre>
+MISSION: LEVEL UP DAY🎉🤩
+
+>> TARGET: KAMUUU😏
+>> STATUS: SUCCESS 
+
+Selamat! Kamu berhasil membuka brankas ini😏
+
+Happy Birthday yaa MUKHWAN HARIRIIII🤩✨
+semoga makin banyak hal baik yang
+menghampiri dan semua yang kamu 
+usahain sekarang bisa tercapai, aamiin
+
+Makasih ya udah jadi teman…👻
+semoga makin banyak alasan buat senyum, 
+kalau lagi nggak ada alasan ya cari aja😆 
+atau… aku juga boleh 🤭😶‍🌫️
+
+sekian aja hbd pokoknya wkwk
+
+- SECRET PERSON - njl
+</pre>
+</div>
+</div>
+
+<div class="door">
+<div class="screen" id="screen">ENTER PIN</div>
+<div class="hint">Pin nya tgl ultah akuu, berapa hayo😆</div>
+
+<div class="keypad">
+<div class="key" onclick="press(1)">1</div>
+<div class="key" onclick="press(2)">2</div>
+<div class="key" onclick="press(3)">3</div>
+<div class="key" onclick="press(4)">4</div>
+<div class="key" onclick="press(5)">5</div>
+<div class="key" onclick="press(6)">6</div>
+<div class="key" onclick="press(7)">7</div>
+<div class="key" onclick="press(8)">8</div>
+<div class="key" onclick="press(9)">9</div>
+<div class="key" onclick="reset()">⟲</div>
+<div class="key" onclick="press(0)">0</div>
+<div class="key" onclick="check()">✔</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<audio id="bgm" loop>
+<source src="musik.mp3">
+</audio>
+
+<script>
+function start(){
+  document.getElementById("intro").style.display="none";
+  document.getElementById("main").style.display="flex";
+
+  let music=document.getElementById("bgm");
+  music.volume=0;
+  music.play();
+
+  let vol=0;
+  let fade=setInterval(()=>{
+    if(vol<0.3){
+      vol+=0.05;
+      music.volume=vol;
+    }else{
+      clearInterval(fade);
+    }
+  },200);
+}
+
+let input="";
+let correct="150705";
+
+let screen=document.getElementById("screen");
+let vault=document.getElementById("vault");
+let card=document.getElementById("card");
+
+function press(n){
+  if(input.length<6){
+    input+=n;
+    screen.innerText="•".repeat(input.length);
+  }
+}
+
+function reset(){
+  input="";
+  screen.innerText="ENTER PIN";
+}
+
+function check(){
+  if(input===correct){
+    openVault();
+    balloons();
+  }else{
+    screen.innerText="HAYOO GATAU 😆";
+    setTimeout(()=>{reset();},1500);
+  }
+}
+
+function openVault(){
+  screen.innerText="OK";
+  vault.classList.add("open");
+
+  setTimeout(()=>{
+    card.classList.add("show");
+  },800);
+}
+
+/* particles */
+for(let i=0;i<35;i++){
+  let p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=(Math.random()*6+3)+"s";
+  document.body.appendChild(p);
+}
+
+/* balloons */
+function balloons(){
+  for(let i=0;i<25;i++){
+    let b=document.createElement("div");
+    b.className="balloon";
+    b.style.left=Math.random()*100+"vw";
+    b.style.background=`hsl(${Math.random()*360},70%,60%)`;
+    b.style.animationDuration=(Math.random()*3+4)+"s";
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),7000);
+  }
+}
+</script>
+
+</body>
+</html>
